@@ -1,0 +1,7 @@
+segment,max_default_rate_pct,max_exposure_share_pct,warning_buffer_pct,risk_owner
+Debt Consolidation,24.0,25.0,2.0,A. Morales
+Medical,24.5,25.0,2.0,S. Chen
+Home Improvement,24.0,20.0,2.0,M. Vance
+Personal,22.0,25.0,2.5,R. Patel
+Education,21.0,25.0,2.0,D. Kowalski
+Venture,20.0,25.0,2.0,K. Brooks

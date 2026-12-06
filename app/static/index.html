@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Credit Risk Reporting &amp; Threshold Monitor | Alteryx &amp; Tableau 2026</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230060F0'%3E%3Crect width='24' height='24' rx='5'/%3E%3Cpath d='M6 16l4-5 3 3 5-6' stroke='white' stroke-width='2.2' fill='none'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="top-nav">
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z" />
+            <path d="M2 17l10 5 10-5" />
+            <path d="M2 12l10 5 10-5" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Credit Risk Reporting &amp; Threshold Monitor</div>
+          <div class="brand-sub">Real Public Credit Risk Dataset (32,581 Loans) &bull; Alteryx ETL Mirror &bull; Tableau Analytical Model</div>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <span id="dataset-badge" class="badge badge-info">Q1 Slice (24k)</span>
+        <button id="btn-refresh-q1" class="btn btn-ghost" type="button" title="Run Alteryx-mirror ETL on Q1 24k real loan slice">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          Run Q1 (24k)
+        </button>
+        <button id="btn-refresh-q2" class="btn btn-primary" type="button" title="Ingest full 32,581-row real credit dataset and refresh all metrics">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          Refresh Full (32.5k)
+        </button>
+        <a href="/api/export/excel" class="btn btn-success" download="Risk_Reporting_Executive_Pack.xlsx">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Excel Pack
+        </a>
+        <button id="btn-theme" class="btn btn-icon" type="button" aria-label="Toggle Dark Mode" title="Toggle Dark Mode">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card filter-bar" aria-label="Portfolio Drilldown Filters">
+      <div class="filter-group">
+        <label for="filter-segment">Segment (Loan Intent)</label>
+        <select id="filter-segment"><option value="ALL">All Segments</option></select>
+      </div>
+      <div class="filter-group">
+        <label for="filter-grade">Credit Grade</label>
+        <select id="filter-grade"><option value="ALL">All Grades</option></select>
+      </div>
+      <div class="filter-group">
+        <label for="filter-vintage">Cohort Month</label>
+        <select id="filter-vintage"><option value="ALL">All Cohorts</option></select>
+      </div>
+      <div class="filter-group">
+        <label for="filter-home">Home Ownership</label>
+        <select id="filter-home"><option value="ALL">All Housing</option></select>
+      </div>
+      <div class="filter-toggle">
+        <label class="checkbox-label" for="filter-breaches">
+          <input type="checkbox" id="filter-breaches" />
+          <span>Breach &amp; Watch Only</span>
+        </label>
+      </div>
+      <button id="btn-reset-filters" class="btn btn-outline btn-sm" type="button">Clear Filters</button>
+    </section>
+
+    <section class="kpi-grid" aria-label="Portfolio Risk KPIs">
+      <article class="card kpi-card">
+        <div class="kpi-label">Total Exposure</div>
+        <div id="kpi-exposure" class="kpi-value tabular-nums">--</div>
+        <div id="kpi-loans" class="kpi-meta">-- clean loans</div>
+      </article>
+      <article class="card kpi-card">
+        <div class="kpi-label">Portfolio Default Rate</div>
+        <div id="kpi-default" class="kpi-value tabular-nums">--</div>
+        <div id="kpi-prior-def" class="kpi-meta">Prior Default Flag: --</div>
+      </article>
+      <article class="card kpi-card">
+        <div class="kpi-label">Pricing &amp; Leverage</div>
+        <div id="kpi-rate" class="kpi-value tabular-nums">--</div>
+        <div id="kpi-dti" class="kpi-meta">Weighted Avg DTI: --</div>
+      </article>
+      <article class="card kpi-card kpi-alert-card">
+        <div class="kpi-label">Policy Threshold Alerts</div>
+        <div id="kpi-alerts" class="kpi-value tabular-nums">--</div>
+        <div id="kpi-alert-detail" class="kpi-meta">--</div>
+      </article>
+    </section>
+
+    <section class="card dq-strip" aria-label="Alteryx Data Quality Lineage">
+      <div class="dq-header">
+        <div>
+          <h2 class="section-title">Alteryx ETL &amp; Real Data Quality Control Gate</h2>
+          <p class="section-sub">Screens real Credit Risk records for missing interest rates/employment lengths, duplicate Loan IDs, and out-of-range borrower ages/tenures</p>
+        </div>
+        <span id="dq-conservation" class="badge badge-success">Conservation Verified</span>
+      </div>
+      <div class="dq-metrics">
+        <div class="dq-pill"><span>Raw Records</span><strong id="dq-raw" class="tabular-nums">--</strong></div>
+        <div class="dq-arrow" aria-hidden="true">&rarr;</div>
+        <div class="dq-pill dq-pill-warn"><span>Duplicates Caught</span><strong id="dq-dups" class="tabular-nums">--</strong></div>
+        <div class="dq-pill dq-pill-danger"><span>Validation Fails</span><strong id="dq-fails" class="tabular-nums">--</strong></div>
+        <div class="dq-arrow" aria-hidden="true">&rarr;</div>
+        <div class="dq-pill dq-pill-ok"><span>Clean Analytical Rows</span><strong id="dq-clean" class="tabular-nums">--</strong></div>
+        <div class="dq-pill"><span>Pass Rate</span><strong id="dq-pass-rate" class="tabular-nums">--</strong></div>
+      </div>
+    </section>
+
+    <section class="charts-grid">
+      <article class="card chart-card">
+        <div class="card-head">
+          <div>
+            <h2 class="section-title">Exposure &amp; Default Rate by Segment</h2>
+            <p class="section-sub">Click any segment bar to drill into cohort trends</p>
+          </div>
+          <span class="legend-inline">
+            <span class="dot dot-breach"></span>Breach
+            <span class="dot dot-watch"></span>Watch
+            <span class="dot dot-normal"></span>Normal
+          </span>
+        </div>
+        <div id="chart-exposure" class="chart-host"></div>
+      </article>
+
+      <article class="card chart-card">
+        <div class="card-head">
+          <div>
+            <h2 class="section-title">Default Rate Trend by Cohort</h2>
+            <p class="section-sub">Cohort default trajectory vs. segment policy limit (dashed)</p>
+          </div>
+          <div id="trend-legend" class="trend-legend"></div>
+        </div>
+        <div id="chart-trend" class="chart-host chart-svg-wrap"></div>
+      </article>
+    </section>
+
+    <section class="card" aria-label="Threshold Monitoring and Commentary">
+      <div class="card-head">
+        <div>
+          <h2 class="section-title">Threshold Monitoring &amp; Driver Commentary</h2>
+          <p class="section-sub">Segments exceeding policy limits are highlighted with automated statistical driver attribution</p>
+        </div>
+      </div>
+      <div id="commentary-grid" class="commentary-grid"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="section-title">Segment Risk Scorecard</h2>
+          <p class="section-sub">Exposure, pricing, DTI, grade D-G mix, policy limits, and breach status</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Segment</th>
+              <th>Status</th>
+              <th class="num">Loans</th>
+              <th class="num">Exposure ($)</th>
+              <th class="num">Share %</th>
+              <th class="num">Default %</th>
+              <th class="num">Limit %</th>
+              <th class="num">Avg Rate</th>
+              <th class="num">Avg DTI</th>
+              <th class="num">Grade D-G %</th>
+              <th>Risk Owner</th>
+            </tr>
+          </thead>
+          <tbody id="segment-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="section-title">Data Quality Quarantine Ledger (Real Defects Audit Sample)</h2>
+          <p class="section-sub">Real records blocked prior to aggregation (missing int_rate/emp_length, duplicate borrower profiles, age/tenure outliers)</p>
+        </div>
+        <span id="dq-reason-pills" class="reason-pills"></span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Loan ID</th>
+              <th>Segment</th>
+              <th>Grade</th>
+              <th class="num">Loan Amt</th>
+              <th class="num">Int Rate</th>
+              <th class="num">Age</th>
+              <th class="num">Emp Yrs</th>
+              <th>Quarantine Reason</th>
+            </tr>
+          </thead>
+          <tbody id="quarantine-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

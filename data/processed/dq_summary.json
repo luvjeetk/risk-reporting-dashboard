@@ -1,0 +1,19 @@
+{
+  "dataset_label": "Q1 Slice",
+  "raw_rows": 24000,
+  "clean_rows": 20995,
+  "quarantine_rows": 3005,
+  "conservation_ok": true,
+  "pass_rate_pct": 87.48,
+  "quarantine_rate_pct": 12.52,
+  "duplicate_rows": 123,
+  "validation_fail_rows": 2882,
+  "both_dup_and_invalid_rows": 20,
+  "reason_breakdown": {
+    "MISSING_INT_RATE": 2251,
+    "MISSING_EMP_LENGTH": 703,
+    "DUPLICATE_LOAN_ID": 123,
+    "OUT_OF_RANGE_AGE": 4,
+    "OUT_OF_RANGE_EMP_LENGTH": 2
+  }
+}

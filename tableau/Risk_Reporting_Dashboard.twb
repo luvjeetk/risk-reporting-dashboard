@@ -1,0 +1,273 @@
+<?xml version='1.0' encoding='utf-8' ?>
+<workbook original-version='18.1' source-build='2024.1.0 (20241.24.0308.0326)' source-platform='win' version='18.1' xmlns:user='http://www.tableausoftware.com/xml/user'>
+  <document-format-change-manifest>
+    <_.fcp.AnimationOnByDefault.true...AnimationOnByDefault />
+    <_.fcp.MarkAnimation.true...MarkAnimation />
+    <_.fcp.ObjectModelEncapsulateLegacy.true...ObjectModelEncapsulateLegacy />
+    <_.fcp.SchemaViewerObjectModel.true...SchemaViewerObjectModel />
+    <WindowsPersistSimpleIdentifiers />
+  </document-format-change-manifest>
+  <preferences>
+    <preference name='ui.encoding.shelf.height' value='24' />
+    <preference name='ui.shelf.height' value='26' />
+  </preferences>
+  <datasources>
+    <datasource caption='clean_loans' inline='true' name='federated.clean_loans' version='18.1'>
+      <connection class='federated'>
+        <named-connections>
+          <named-connection caption='clean_loans.csv' name='textscan.clean_loans'>
+            <connection class='textscan' directory='../data/processed' filename='clean_loans.csv' password='' server='' />
+          </named-connection>
+        </named-connections>
+        <relation connection='textscan.clean_loans' name='clean_loans.csv' table='[clean_loans#csv]' type='table'>
+          <columns character-set='UTF-8' header='yes' locale='en_US' separator=','>
+            <column datatype='string' name='loan_id' ordinal='0' />
+            <column datatype='string' name='segment' ordinal='1' />
+            <column datatype='string' name='grade' ordinal='2' />
+            <column datatype='string' name='home_ownership' ordinal='3' />
+            <column datatype='real' name='person_age' ordinal='4' />
+            <column datatype='real' name='emp_length_yrs' ordinal='5' />
+            <column datatype='real' name='annual_inc' ordinal='6' />
+            <column datatype='real' name='loan_amnt' ordinal='7' />
+            <column datatype='real' name='int_rate' ordinal='8' />
+            <column datatype='real' name='dti_pct' ordinal='9' />
+            <column datatype='real' name='cred_hist_yrs' ordinal='10' />
+            <column datatype='string' name='prior_default_on_file' ordinal='11' />
+            <column datatype='string' name='loan_status' ordinal='12' />
+            <column datatype='string' name='vintage_month' ordinal='13' />
+            <column datatype='real' name='exposure_amnt' ordinal='14' />
+            <column datatype='integer' name='is_default' ordinal='15' />
+            <column datatype='integer' name='is_high_risk_grade' ordinal='16' />
+            <column datatype='integer' name='is_prior_default' ordinal='17' />
+            <column datatype='real' name='max_default_rate_pct' ordinal='18' />
+            <column datatype='real' name='max_exposure_share_pct' ordinal='19' />
+            <column datatype='real' name='warning_buffer_pct' ordinal='20' />
+            <column datatype='string' name='risk_owner' ordinal='21' />
+          </columns>
+        </relation>
+      </connection>
+      <column caption='Default Rate' datatype='real' name='[Calc_Default_Rate]' role='measure' type='quantitative'>
+        <calculation class='tableau' formula='SUM([is_default]) / COUNT([loan_id])' />
+      </column>
+      <column caption='Exposure Share %' datatype='real' name='[Calc_Exposure_Share_Pct]' role='measure' type='quantitative'>
+        <calculation class='tableau' formula='SUM([exposure_amnt]) / TOTAL(SUM([exposure_amnt]))' />
+      </column>
+      <column caption='Threshold Breach Flag' datatype='string' name='[Calc_Threshold_Breach_Flag]' role='dimension' type='nominal'>
+        <calculation class='tableau' formula='IF ([Calc_Default_Rate] * 100) &gt; MAX([max_default_rate_pct]) THEN &quot;BREACH&quot; ELSEIF ([Calc_Default_Rate] * 100) &gt;= (MAX([max_default_rate_pct]) - MAX([warning_buffer_pct])) THEN &quot;WATCH&quot; ELSE &quot;NORMAL&quot; END' />
+      </column>
+      <layout dim-ordering='alphabetic' measure-ordering='alphabetic' show-structure='true' />
+    </datasource>
+    <datasource caption='segment_risk_summary' inline='true' name='federated.segment_summary' version='18.1'>
+      <connection class='federated'>
+        <named-connections>
+          <named-connection caption='segment_risk_summary.csv' name='textscan.segment_summary'>
+            <connection class='textscan' directory='../data/processed' filename='segment_risk_summary.csv' password='' server='' />
+          </named-connection>
+        </named-connections>
+        <relation connection='textscan.segment_summary' name='segment_risk_summary.csv' table='[segment_risk_summary#csv]' type='table'>
+          <columns character-set='UTF-8' header='yes' locale='en_US' separator=','>
+            <column datatype='string' name='segment' ordinal='0' />
+            <column datatype='string' name='risk_owner' ordinal='1' />
+            <column datatype='integer' name='loan_count' ordinal='2' />
+            <column datatype='real' name='total_exposure' ordinal='3' />
+            <column datatype='real' name='exposure_share_pct' ordinal='4' />
+            <column datatype='real' name='avg_int_rate' ordinal='5' />
+            <column datatype='real' name='avg_dti' ordinal='6' />
+            <column datatype='real' name='avg_income' ordinal='7' />
+            <column datatype='real' name='high_risk_grade_pct' ordinal='8' />
+            <column datatype='real' name='prior_default_pct' ordinal='9' />
+            <column datatype='integer' name='default_count' ordinal='10' />
+            <column datatype='real' name='default_rate_pct' ordinal='11' />
+            <column datatype='real' name='max_default_rate_pct' ordinal='12' />
+            <column datatype='real' name='max_exposure_share_pct' ordinal='13' />
+            <column datatype='string' name='threshold_status' ordinal='17' />
+            <column datatype='string' name='commentary' ordinal='18' />
+          </columns>
+        </relation>
+      </connection>
+    </datasource>
+    <datasource caption='vintage_trends' inline='true' name='federated.vintage_trends' version='18.1'>
+      <connection class='federated'>
+        <named-connections>
+          <named-connection caption='vintage_trends.csv' name='textscan.vintage_trends'>
+            <connection class='textscan' directory='../data/processed' filename='vintage_trends.csv' password='' server='' />
+          </named-connection>
+        </named-connections>
+        <relation connection='textscan.vintage_trends' name='vintage_trends.csv' table='[vintage_trends#csv]' type='table'>
+          <columns character-set='UTF-8' header='yes' locale='en_US' separator=','>
+            <column datatype='string' name='segment' ordinal='0' />
+            <column datatype='string' name='vintage_month' ordinal='1' />
+            <column datatype='integer' name='loan_count' ordinal='2' />
+            <column datatype='real' name='total_exposure' ordinal='3' />
+            <column datatype='integer' name='default_count' ordinal='4' />
+            <column datatype='real' name='default_rate_pct' ordinal='5' />
+            <column datatype='real' name='avg_int_rate' ordinal='6' />
+            <column datatype='real' name='avg_dti' ordinal='7' />
+            <column datatype='real' name='high_risk_grade_pct' ordinal='8' />
+            <column datatype='real' name='max_default_rate_pct' ordinal='9' />
+            <column datatype='string' name='threshold_status' ordinal='10' />
+          </columns>
+        </relation>
+      </connection>
+    </datasource>
+  </datasources>
+  <worksheets>
+    <worksheet name='Exposure by Segment'>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption='clean_loans' name='federated.clean_loans' />
+          </datasources>
+          <datasource-dependencies datasource='federated.clean_loans'>
+            <column datatype='string' name='[segment]' role='dimension' type='nominal' />
+            <column datatype='string' name='[grade]' role='dimension' type='nominal' />
+            <column datatype='string' name='[vintage_month]' role='dimension' type='nominal' />
+            <column datatype='real' name='[exposure_amnt]' role='measure' type='quantitative' />
+            <column caption='Threshold Breach Flag' datatype='string' name='[Calc_Threshold_Breach_Flag]' role='dimension' type='nominal' />
+            <column-instance column='[segment]' derivation='None' name='[none:segment:nk]' pivot='key' type='nominal' />
+            <column-instance column='[grade]' derivation='None' name='[none:grade:nk]' pivot='key' type='nominal' />
+            <column-instance column='[vintage_month]' derivation='None' name='[none:vintage_month:nk]' pivot='key' type='nominal' />
+            <column-instance column='[exposure_amnt]' derivation='Sum' name='[sum:exposure_amnt:qk]' pivot='key' type='quantitative' />
+          </datasource-dependencies>
+          <filter class='categorical' column='[federated.clean_loans].[none:segment:nk]' />
+          <filter class='categorical' column='[federated.clean_loans].[none:grade:nk]' />
+          <filter class='categorical' column='[federated.clean_loans].[none:vintage_month:nk]' />
+          <aggregation value='true' />
+        </view>
+        <style>
+          <style-rule element='mark'>
+            <encoding attr='color' field='[federated.clean_loans].[Calc_Threshold_Breach_Flag]' type='palette'>
+              <map to='#bf2155'>
+                <bucket>&quot;BREACH&quot;</bucket>
+              </map>
+              <map to='#d56b01'>
+                <bucket>&quot;WATCH&quot;</bucket>
+              </map>
+              <map to='#128842'>
+                <bucket>&quot;NORMAL&quot;</bucket>
+              </map>
+            </encoding>
+          </style-rule>
+        </style>
+        <panes>
+          <pane>
+            <mark class='Bar' />
+            <encodings>
+              <color column='[federated.clean_loans].[Calc_Threshold_Breach_Flag]' />
+            </encodings>
+          </pane>
+        </panes>
+        <rows>[federated.clean_loans].[none:segment:nk]</rows>
+        <cols>[federated.clean_loans].[sum:exposure_amnt:qk]</cols>
+      </table>
+    </worksheet>
+    <worksheet name='Default Rate Trend'>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption='vintage_trends' name='federated.vintage_trends' />
+          </datasources>
+          <datasource-dependencies datasource='federated.vintage_trends'>
+            <column datatype='string' name='[segment]' role='dimension' type='nominal' />
+            <column datatype='string' name='[vintage_month]' role='dimension' type='nominal' />
+            <column datatype='real' name='[default_rate_pct]' role='measure' type='quantitative' />
+            <column-instance column='[segment]' derivation='None' name='[none:segment:nk]' pivot='key' type='nominal' />
+            <column-instance column='[vintage_month]' derivation='None' name='[none:vintage_month:nk]' pivot='key' type='nominal' />
+            <column-instance column='[default_rate_pct]' derivation='Avg' name='[avg:default_rate_pct:qk]' pivot='key' type='quantitative' />
+          </datasource-dependencies>
+          <filter class='categorical' column='[federated.vintage_trends].[none:segment:nk]' />
+          <filter class='categorical' column='[federated.vintage_trends].[none:vintage_month:nk]' />
+          <aggregation value='true' />
+        </view>
+        <panes>
+          <pane>
+            <mark class='Line' />
+            <encodings>
+              <color column='[federated.vintage_trends].[none:segment:nk]' />
+            </encodings>
+          </pane>
+        </panes>
+        <rows>[federated.vintage_trends].[avg:default_rate_pct:qk]</rows>
+        <cols>[federated.vintage_trends].[none:vintage_month:nk]</cols>
+      </table>
+    </worksheet>
+    <worksheet name='Threshold Monitor'>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption='segment_risk_summary' name='federated.segment_summary' />
+          </datasources>
+          <datasource-dependencies datasource='federated.segment_summary'>
+            <column datatype='string' name='[segment]' role='dimension' type='nominal' />
+            <column datatype='string' name='[threshold_status]' role='dimension' type='nominal' />
+            <column datatype='real' name='[default_rate_pct]' role='measure' type='quantitative' />
+            <column datatype='real' name='[exposure_share_pct]' role='measure' type='quantitative' />
+            <column-instance column='[segment]' derivation='None' name='[none:segment:nk]' pivot='key' type='nominal' />
+            <column-instance column='[threshold_status]' derivation='None' name='[none:threshold_status:nk]' pivot='key' type='nominal' />
+          </datasource-dependencies>
+          <aggregation value='true' />
+        </view>
+        <style>
+          <style-rule element='mark'>
+            <encoding attr='color' field='[federated.segment_summary].[none:threshold_status:nk]' type='palette'>
+              <map to='#bf2155'>
+                <bucket>&quot;BREACH&quot;</bucket>
+              </map>
+              <map to='#d56b01'>
+                <bucket>&quot;WATCH&quot;</bucket>
+              </map>
+              <map to='#128842'>
+                <bucket>&quot;NORMAL&quot;</bucket>
+              </map>
+            </encoding>
+          </style-rule>
+        </style>
+        <panes>
+          <pane>
+            <mark class='Square' />
+            <encodings>
+              <color column='[federated.segment_summary].[none:threshold_status:nk]' />
+            </encodings>
+          </pane>
+        </panes>
+        <rows>[federated.segment_summary].[none:segment:nk]</rows>
+        <cols />
+      </table>
+    </worksheet>
+  </worksheets>
+  <dashboards>
+    <dashboard name='Executive Risk Reporting Dashboard'>
+      <style>
+        <style-rule element='dash-title'>
+          <format attr='color' value='#041e42' />
+        </style-rule>
+      </style>
+      <size maxheight='900' maxwidth='1440' minheight='900' minwidth='1440' />
+      <zones>
+        <zone h='100000' id='1' type-v2='layout-basic' w='100000' x='0' y='0'>
+          <zone h='98000' id='2' param='vert' type-v2='layout-flow' w='98000' x='1000' y='1000'>
+            <zone h='8000' id='3' type-v2='title' w='98000' x='1000' y='1000'>
+              <formatted-text>
+                <run bold='true' fontcolor='#041e42' fontsize='16'>Credit Risk Reporting &amp; Threshold Monitoring Dashboard</run>
+              </formatted-text>
+            </zone>
+            <zone h='45000' id='4' param='horz' type-v2='layout-flow' w='98000' x='1000' y='9000'>
+              <zone h='45000' id='5' name='Exposure by Segment' w='49000' x='1000' y='9000' />
+              <zone h='45000' id='6' name='Threshold Monitor' w='49000' x='50000' y='9000' />
+            </zone>
+            <zone h='45000' id='7' name='Default Rate Trend' w='98000' x='1000' y='54000' />
+          </zone>
+        </zone>
+      </zones>
+    </dashboard>
+  </dashboards>
+  <windows>
+    <window class='dashboard' maximized='true' name='Executive Risk Reporting Dashboard'>
+      <viewpoints>
+        <viewpoint name='Exposure by Segment' />
+        <viewpoint name='Threshold Monitor' />
+        <viewpoint name='Default Rate Trend' />
+      </viewpoints>
+    </window>
+  </windows>
+</workbook>

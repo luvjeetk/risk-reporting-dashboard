@@ -1,0 +1,44 @@
+{
+  "run_timestamp_utc": "2026-12-06T03:33:43.332177+00:00",
+  "dataset_label": "Q1 Slice",
+  "loans_source": "C:\\Users\\Luvje\\OneDrive\\Desktop\\resume projects Jpmc\\risk-reporting-dashboard\\data\\raw\\loans_portfolio_q1.csv",
+  "thresholds_source": "C:\\Users\\Luvje\\OneDrive\\Desktop\\resume projects Jpmc\\risk-reporting-dashboard\\data\\raw\\segment_thresholds.csv",
+  "kpis": {
+    "total_clean_loans": 20995,
+    "total_exposure": 193124550.0,
+    "portfolio_default_rate_pct": 22.66,
+    "portfolio_avg_int_rate": 11.03,
+    "portfolio_avg_dti": 17.28,
+    "portfolio_grade_dg_pct": 15.1,
+    "portfolio_prior_default_pct": 17.79,
+    "breach_count": 3,
+    "watch_count": 1,
+    "breach_segments": [
+      "Medical",
+      "Debt Consolidation",
+      "Home Improvement"
+    ],
+    "watch_segments": [
+      "Personal"
+    ]
+  },
+  "dq_summary": {
+    "dataset_label": "Q1 Slice",
+    "raw_rows": 24000,
+    "clean_rows": 20995,
+    "quarantine_rows": 3005,
+    "conservation_ok": true,
+    "pass_rate_pct": 87.48,
+    "quarantine_rate_pct": 12.52,
+    "duplicate_rows": 123,
+    "validation_fail_rows": 2882,
+    "both_dup_and_invalid_rows": 20,
+    "reason_breakdown": {
+      "MISSING_INT_RATE": 2251,
+      "MISSING_EMP_LENGTH": 703,
+      "DUPLICATE_LOAN_ID": 123,
+      "OUT_OF_RANGE_AGE": 4,
+      "OUT_OF_RANGE_EMP_LENGTH": 2
+    }
+  }
+}
